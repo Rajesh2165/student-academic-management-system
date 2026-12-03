@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Academic Management System</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="app-container">
+
+  <!-- ═══════════════ SIDEBAR ═══════════════ -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-box">🎓</div>
+      <div class="brand">
+        <strong>SAMS</strong>
+        <span>Academic Portal</span>
+      </div>
+      <button class="close-btn" id="closeSidebarBtn">✕</button>
+    </div>
+
+    <ul class="nav-list">
+      <li><a class="nav-link active" data-view="dashboard">🏠 Dashboard</a></li>
+      <li><a class="nav-link" data-view="registration">📋 Student Registration</a></li>
+      <li><a class="nav-link" data-view="marks">📝 Marks Entry</a></li>
+      <li><a class="nav-link" data-view="student-reports">🧾 Student Reports</a></li>
+      <li><a class="nav-link" data-view="class-reports">📊 Class Reports</a></li>
+    </ul>
+
+    <div class="sidebar-foot">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Connecting…</span>
+    </div>
+  </nav>
+
+  <!-- ═══════════════ MAIN ═══════════════ -->
+  <div class="main-wrap">
+
+    <!-- Header -->
+    <header class="topbar">
+      <button class="hamburger" id="menuBtn">☰</button>
+      <div>
+        <h1 id="pageTitle">Student Academic Management System</h1>
+        <p id="pageSubtitle">Dashboard Overview</p>
+      </div>
+      <button class="btn btn-outline" id="refreshBtn">↺ Refresh</button>
+    </header>
+
+    <div id="alertBox" class="alert-box"></div>
+
+    <main class="page-body">
+
+      <!-- ── 1. DASHBOARD ── -->
+      <section class="view active" id="dashboardView">
+        <div class="card-row">
+          <div class="metric-card blue">
+            <div class="metric-icon">👥</div>
+            <div><div class="metric-label">Total Students</div><div class="metric-val" id="mTotal">0</div></div>
+          </div>
+          <div class="metric-card teal">
+            <div class="metric-icon">📚</div>
+            <div><div class="metric-label">Total Subjects</div><div class="metric-val" id="mSubjects">5</div></div>
+          </div>
+          <div class="metric-card green">
+            <div class="metric-icon">✅</div>
+            <div><div class="metric-label">Passed Students</div><div class="metric-val" id="mPassed">0</div></div>
+          </div>
+          <div class="metric-card red">
+            <div class="metric-icon">❌</div>
+            <div><div class="metric-label">Failed Students</div><div class="metric-val" id="mFailed">0</div></div>
+          </div>
+        </div>
+
+        <div class="banner">
+          <span>📌 Passing Rule: <strong>Min 40 / 100 in every subject</strong></span>
+          <span>📈 Class Average: <strong id="mAvg">0.00%</strong></span>
+          <span>⏳ Pending Results: <strong id="mPending">0</strong></span>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Recent Registrations</h2><p>Latest 8 students and their result status</p></div>
+            <button class="btn btn-primary" onclick="App.go('registration')">+ Register New</button>
+          </div>
+          <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Year</th><th>Contact</th><th>Result</th><th>Action</th></tr></thead>
+              <tbody id="recentTbody"><tr><td colspan="7" class="empty">No students yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 2. REGISTRATION ── -->
+      <section class="view" id="registrationView">
+        <div class="two-col">
+
+          <!-- Form -->
+          <div class="card">
+            <div class="card-head">
+              <div><h2 id="regFormTitle">Register New Student</h2><p>Fill all required fields</p></div>
+              <button class="btn btn-outline" id="cancelEditBtn" style="display:none">Cancel Edit</button>
+            </div>
+            <form id="regForm" novalidate>
+              <input type="hidden" id="editId"/>
+
+              <div class="form-row">
+                <div class="fg">
+                  <label>Student ID <span class="req">*</span></label>
+                  <input id="fId" class="ctrl" placeholder="e.g. CS-101" required/>
+                  <div class="ferr" id="fIdErr"></div>
+                </div>
+                <div class="fg">
+                  <label>Full Name <span class="req">*</span></label>
+                  <input id="fName" class="ctrl" placeholder="e.g. Priya Patel" required/>
+                  <div class="ferr" id="fNameErr"></div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="fg">
+                  <label>Department <span class="req">*</span></label>
+                  <select id="fDept" class="ctrl" required>
+                    <option value="">Select Department</option>
+                    <option>Computer Science</option>
+                    <option>Information Technology</option>
+                    <option>Electrical Engineering</option>
+                    <option>Mechanical Engineering</option>
+                    <option>Civil Engineering</option>
+                    <option>Business Administration</option>
+                    <option>Data Science</option>
+                  </select>
+                  <div class="ferr" id="fDeptErr"></div>
+                </div>
+                <div class="fg">
+                  <label>Year of Study <span class="req">*</span></label>
+                  <select id="fYear" class="ctrl" required>
+                    <option value="1">1st Year</option>
+                    <option value="2">2nd Year</option>
+                    <option value="3">3rd Year</option>
+                    <option value="4">4th Year</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="fg">
+                <label>Contact Number <span class="req">*</span></label>
+                <input id="fContact" class="ctrl" placeholder="e.g. 9876543210" required/>
+                <small>10–15 digits</small>
+                <div class="ferr" id="fContactErr"></div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveStudentBtn">Save Student Record</button>
+                <button type="reset"  class="btn btn-outline" id="resetRegBtn">Reset</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- List -->
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Registered Students</h2></div>
+              <input class="ctrl" id="regSearch" placeholder="Search…" style="max-width:200px"/>
+            </div>
+            <div class="scroll-x scroll-y">
+              <table class="tbl">
+                <thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Year</th><th>Contact</th><th>Actions</th></tr></thead>
+                <tbody id="regTbody"><tr><td colspan="6" class="empty">No students yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 3. MARKS ENTRY ── -->
+      <section class="view" id="marksView">
+        <div class="two-col">
+
+          <div class="card">
+            <div class="card-head">
+              <div><h2>Enter Subject Marks</h2><p>Academic calculation done in C++ backend</p></div>
+            </div>
+            <form id="marksForm" novalidate>
+
+              <div class="form-row">
+                <div class="fg">
+                  <label>Select Student <span class="req">*</span></label>
+                  <select id="mStudent" class="ctrl" required>
+                    <option value="">-- Select Student --</option>
+                  </select>
+                  <div class="ferr" id="mStudentErr"></div>
+                </div>
+                <div class="fg">
+                  <label>Student Name</label>
+                  <input id="mName" class="ctrl" readonly placeholder="Auto-filled"/>
+                </div>
+              </div>
+
+              <div class="info-box">
+                ✅ Passing Criterion: Minimum <strong>40 marks</strong> in <strong>each subject</strong> (out of 100)
+              </div>
+
+              <div class="subjects-grid">
+                <div class="fg"><label>Subject 1 — Mathematics <span class="req">*</span></label>
+                  <input type="number" id="s1" class="ctrl" min="0" max="100" step="0.5" placeholder="0–100"/>
+                  <div class="ferr" id="s1Err"></div></div>
+                <div class="fg"><label>Subject 2 — Data Structures <span class="req">*</span></label>
+                  <input type="number" id="s2" class="ctrl" min="0" max="100" step="0.5" placeholder="0–100"/>
+                  <div class="ferr" id="s2Err"></div></div>
+                <div class="fg"><label>Subject 3 — Operating Systems <span class="req">*</span></label>
+                  <input type="number" id="s3" class="ctrl" min="0" max="100" step="0.5" placeholder="0–100"/>
+                  <div class="ferr" id="s3Err"></div></div>
+                <div class="fg"><label>Subject 4 — Computer Networks <span class="req">*</span></label>
+                  <input type="number" id="s4" class="ctrl" min="0" max="100" step="0.5" placeholder="0–100"/>
+                  <div class="ferr" id="s4Err"></div></div>
+                <div class="fg"><label>Subject 5 — Database Systems <span class="req">*</span></label>
+                  <input type="number" id="s5" class="ctrl" min="0" max="100" step="0.5" placeholder="0–100"/>
+                  <div class="ferr" id="s5Err"></div></div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveMarksBtn">Submit &amp; Calculate (C++)</button>
+                <button type="reset"  class="btn btn-outline">Reset</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Result preview -->
+          <div class="card">
+            <div class="card-head"><div><h2>Processed Result</h2><p>Calculated by C++ engine</p></div></div>
+            <div id="resultBox">
+              <div class="empty-state">Select a student and submit marks to see the C++ computed result.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 4. STUDENT REPORT ── -->
+      <section class="view" id="student-reportsView">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Individual Student Report Card</h2></div>
+            <div style="display:flex;gap:12px;align-items:center;">
+              <select id="reportSelect" class="ctrl" style="min-width:260px">
+                <option value="">-- Select Student --</option>
+              </select>
+              <button class="btn btn-outline" onclick="window.print()">🖨 Print</button>
+            </div>
+          </div>
+          <div id="reportCard"><div class="empty-state">Select a student to view their marksheet.</div></div>
+        </div>
+      </section>
+
+      <!-- ── 5. CLASS REPORTS ── -->
+      <section class="view" id="class-reportsView">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Consolidated Class Report</h2><p>All students with marks and grades</p></div>
+            <input class="ctrl" id="classSearch" placeholder="Search by ID or Name…" style="max-width:260px"/>
+          </div>
+          <div class="scroll-x">
+            <table class="tbl" id="classTbl">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Name</th><th>Dept</th><th>Year</th>
+                  <th>S1</th><th>S2</th><th>S3</th><th>S4</th><th>S5</th>
+                  <th>Total</th><th>%</th><th>Grade</th><th>Status</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="classTbody"><tr><td colspan="14" class="empty">No records.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-bg" id="modal">
+  <div class="modal-box">
+    <h3>Confirm Delete</h3>
+    <p id="modalMsg"></p>
+    <div class="form-actions" style="margin-top:16px">
+      <button class="btn btn-danger"  id="modalOk">Delete</button>
+      <button class="btn btn-outline" id="modalCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
